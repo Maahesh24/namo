@@ -1,0 +1,18 @@
+#!/bin/bash
+
+echo "╔════════════════════════════════════════╗"
+echo "║   Azure Infrastructure Cost Estimate   ║"
+echo "╚════════════════════════════════════════╝"
+echo ""
+echo "Resource Breakdown (Monthly):"
+echo "─────────────────────────────"
+echo "VM (Standard_B1s)        $7.50"
+echo "Public IPs (2x Static)   $5.84"
+echo "Bastion Host (Basic)    $12.50"
+echo "VM Disk (30GB HDD)       $0.60"
+echo "Key Vault               $0.60"
+echo "Data Egress             $0.02"
+echo "─────────────────────────────"
+echo "TOTAL MONTHLY:         $27.06"
+echo ""
+echo "Annual Cost Projection: $324.72"

@@ -1,0 +1,73 @@
+{
+	"results": [
+		{
+			"rule_id": "AVD-AZU-0017",
+			"long_id": "azure-keyvault-ensure-secret-expiry",
+			"rule_description": "Key Vault Secret should have an expiration date set",
+			"rule_provider": "azure",
+			"rule_service": "keyvault",
+			"impact": "Long life secrets increase the opportunity for compromise",
+			"resolution": "Set an expiry for secrets",
+			"links": [
+				"https://aquasecurity.github.io/tfsec/v1.28.14/checks/azure/keyvault/ensure-secret-expiry/",
+				"https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/key_vault_secret#expiration_date"
+			],
+			"description": "Secret should have an expiry date specified.",
+			"severity": "LOW",
+			"warning": false,
+			"status": 0,
+			"resource": "module.azurerm_key_vault_secret",
+			"location": {
+				"filename": "/Users/mitalipotdar/26 july/modules/azurerm_key_vault_secret/main.tf",
+				"start_line": 1,
+				"end_line": 7
+			}
+		},
+		{
+			"rule_id": "AVD-AZU-0016",
+			"long_id": "azure-keyvault-no-purge",
+			"rule_description": "Key vault should have purge protection enabled",
+			"rule_provider": "azure",
+			"rule_service": "keyvault",
+			"impact": "Keys could be purged from the vault without protection",
+			"resolution": "Enable purge protection for key vaults",
+			"links": [
+				"https://aquasecurity.github.io/tfsec/v1.28.14/checks/azure/keyvault/no-purge/",
+				"https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/key_vault#purge_protection_enabled"
+			],
+			"description": "Vault does not have purge protection enabled.",
+			"severity": "MEDIUM",
+			"warning": false,
+			"status": 0,
+			"resource": "module.azurerm_key_vault",
+			"location": {
+				"filename": "/Users/mitalipotdar/26 july/modules/azurerm_key_vault/main.tf",
+				"start_line": 9,
+				"end_line": 9
+			}
+		},
+		{
+			"rule_id": "AVD-AZU-0013",
+			"long_id": "azure-keyvault-specify-network-acl",
+			"rule_description": "Key vault should have the network acl block specified",
+			"rule_provider": "azure",
+			"rule_service": "keyvault",
+			"impact": "Without a network ACL the key vault is freely accessible",
+			"resolution": "Set a network ACL for the key vault",
+			"links": [
+				"https://aquasecurity.github.io/tfsec/v1.28.14/checks/azure/keyvault/specify-network-acl/",
+				"https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/key_vault#network_acls"
+			],
+			"description": "Vault network ACL does not block access by default.",
+			"severity": "CRITICAL",
+			"warning": false,
+			"status": 0,
+			"resource": "module.azurerm_key_vault",
+			"location": {
+				"filename": "/Users/mitalipotdar/26 july/modules/azurerm_key_vault/main.tf",
+				"start_line": 3,
+				"end_line": 25
+			}
+		}
+	]
+}

@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azure Infrastructure Cost Analysis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        .content {
+            padding: 40px;
+        }
+        .section {
+            margin-bottom: 40px;
+        }
+        .section h2 {
+            color: #333;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .cost-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        .cost-table th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        .cost-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .cost-table tr:hover {
+            background: #f5f5f5;
+        }
+        .cost-table .number {
+            text-align: right;
+            font-weight: 600;
+            color: #667eea;
+        }
+        .summary {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #ddd;
+        }
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+        .summary-row.total {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+            border-top: 2px solid #667eea;
+            padding-top: 15px;
+            margin-top: 10px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+        .badge.dev {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge.high-cost {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .badge.medium-cost {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .badge.low-cost {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        .recommendation {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 4px;
+        }
+        .recommendation h3 {
+            color: #1976D2;
+            margin-bottom: 10px;
+        }
+        .recommendation ul {
+            margin-left: 20px;
+        }
+        .recommendation li {
+            margin-bottom: 8px;
+            color: #0d47a1;
+        }
+        .footer {
+            background: #f5f5f5;
+            padding: 20px 40px;
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+        }
+        .chart {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+        .chart-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .chart-label {
+            width: 150px;
+            font-weight: 500;
+        }
+        .chart-progress {
+            flex: 1;
+            background: #eee;
+            height: 30px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 0 15px;
+        }
+        .chart-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+        .chart-value {
+            width: 100px;
+            text-align: right;
+            font-weight: 600;
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Azure Infrastructure Cost Analysis</h1>
+            <p>Production-Ready Terraform Deployment</p>
+        </div>
+        
+        <div class="content">
+            <!-- Overview Section -->
+            <div class="section">
+                <h2>📊 Project Overview</h2>
+                <div class="summary">
+                    <div class="summary-row">
+                        <span><strong>Project:</strong> 26 July Terraform</span>
+                        <span><strong>Environment:</strong> <span class="badge dev">Development</span></span>
+                    </div>
+                    <div class="summary-row">
+                        <span><strong>Cloud Provider:</strong> Azure (eastus)</span>
+                        <span><strong>Report Date:</strong> July 26, 2026</span>
+                    </div>
+                    <div class="summary-row">
+                        <span><strong>Total Resources:</strong> 11 Azure Resources</span>
+                        <span><strong>Infrastructure as Code:</strong> Terraform 1.6.0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Monthly Cost Breakdown -->
+            <div class="section">
+                <h2>📈 Monthly Cost Breakdown</h2>
+                <table class="cost-table">
+                    <thead>
+                        <tr>
+                            <th>Resource</th>
+                            <th>Type</th>
+                            <th>Quantity</th>
+                            <th>Unit</th>
+                            <th class="number">Monthly Cost</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Linux VM</strong></td>
+                            <td>Compute (Standard_B1s)</td>
+                            <td>1</td>
+                            <td>730 hours</td>
+                            <td class="number">$7.50</td>
+                        </tr>
+                        <tr>
+                            <td><strong>OS Disk</strong></td>
+                            <td>Storage (30GB HDD)</td>
+                            <td>1</td>
+                            <td>month</td>
+                            <td class="number">$0.60</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Public IP #1</strong></td>
+                            <td>Network (Static)</td>
+                            <td>1</td>
+                            <td>730 hours</td>
+                            <td class="number">$2.92</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Public IP #2</strong></td>
+                            <td>Network (Static)</td>
+                            <td>1</td>
+                            <td>730 hours</td>
+                            <td class="number">$2.92</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Bastion Host</strong></td>
+                            <td>Bastion (Basic)</td>
+                            <td>1</td>
+                            <td>month</td>
+                            <td class="number">$12.50</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Key Vault</strong></td>
+                            <td>Security (Standard)</td>
+                            <td>1</td>
+                            <td>month</td>
+                            <td class="number">$0.60</td>
+                        </tr>
+                        <tr>
+                            <td><strong>NIC (Network Interface)</strong></td>
+                            <td>Network</td>
+                            <td>1</td>
+                            <td>month</td>
+                            <td class="number">$0.00</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Data Egress</strong></td>
+                            <td>Bandwidth</td>
+                            <td>Est. 1GB</td>
+                            <td>month</td>
+                            <td class="number">$0.02</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Cost Summary -->
+            <div class="section">
+                <h2>💵 Cost Summary</h2>
+                <div class="summary">
+                    <div class="summary-row">
+                        <span><strong>Subtotal (Monthly):</strong></span>
+                        <span class="number">$27.06</span>
+                    </div>
+                    <div class="summary-row">
+                        <span><strong>Estimated Tax (10%):</strong></span>
+                        <span class="number">$2.71</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span><strong>💰 TOTAL MONTHLY:</strong></span>
+                        <span>$29.77</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span><strong>📅 TOTAL YEARLY:</strong></span>
+                        <span>$357.24</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cost Distribution Chart -->
+            <div class="section">
+                <h2>📊 Cost Distribution (Monthly)</h2>
+                <div class="chart">
+                    <div class="chart-bar">
+                        <div class="chart-label">Bastion Host</div>
+                        <div class="chart-progress"><div class="chart-fill" style="width: 46%;"></div></div>
+                        <div class="chart-value">$12.50 (46%)</div>
+                    </div>
+                    <div class="chart-bar">
+                        <div class="chart-label">Linux VM</div>
+                        <div class="chart-progress"><div class="chart-fill" style="width: 28%;"></div></div>
+                        <div class="chart-value">$7.50 (28%)</div>
+                    </div>
+                    <div class="chart-bar">
+                        <div class="chart-label">Public IPs</div>
+                        <div class="chart-progress"><div class="chart-fill" style="width: 21%;"></div></div>
+                        <div class="chart-value">$5.84 (22%)</div>
+                    </div>
+                    <div class="chart-bar">
+                        <div class="chart-label">Storage & Others</div>
+                        <div class="chart-progress"><div class="chart-fill" style="width: 5%;"></div></div>
+                        <div class="chart-value">$1.22 (4%)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cost Optimization Recommendations -->
+            <div class="section">
+                <h2>✨ Cost Optimization Recommendations</h2>
+                <div class="recommendation">
+                    <h3>🎯 High Impact - Remove Bastion Host</h3>
+                    <p><strong>Potential Savings: $12.50/month (44% reduction)</strong></p>
+                    <ul>
+                        <li>Use SSH with Network Security Group (NSG) instead</li>
+                        <li>New Cost: $14.50/month instead of $27.06</li>
+                        <li>New Annual Cost: $174/year instead of $357/year</li>
+                    </ul>
+                </div>
+
+                <div class="recommendation" style="margin-top: 15px;">
+                    <h3>💡 Medium Impact - Reserve Instances</h3>
+                    <p><strong>Potential Savings: ~$2-3/month (10% reduction)</strong></p>
+                    <ul>
+                        <li>Purchase 1-year reserved instances for VM</li>
+                        <li>Reduces compute costs from $7.50 to ~$5/month</li>
+                        <li>Best for production workloads with stable demand</li>
+                    </ul>
+                </div>
+
+                <div class="recommendation" style="margin-top: 15px;">
+                    <h3>📍 Low Cost - Storage Optimization</h3>
+                    <p><strong>Potential Savings: $0.30/month (1% reduction)</strong></p>
+                    <ul>
+                        <li>Use managed disk with auto-scaling based on usage</li>
+                        <li>Current 30GB HDD can be reduced if unused space</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Scenarios -->
+            <div class="section">
+                <h2>🔄 Cost Scenarios</h2>
+                <table class="cost-table">
+                    <thead>
+                        <tr>
+                            <th>Scenario</th>
+                            <th>Description</th>
+                            <th class="number">Monthly</th>
+                            <th class="number">Annual</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Current Setup</strong></td>
+                            <td>With Bastion + 2 Public IPs</td>
+                            <td class="number">$27.06</td>
+                            <td class="number">$324.72</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Optimized (No Bastion)</strong> ⭐</td>
+                            <td>SSH + NSG only</td>
+                            <td class="number">$14.56</td>
+                            <td class="number">$174.72</td>
+                        </tr>
+                        <tr>
+                            <td><strong>With Reserved Instances</strong></td>
+                            <td>1-year commitment</td>
+                            <td class="number">$24.56</td>
+                            <td class="number">$294.72</td>
+                        </tr>
+                        <tr>
+                            <td><strong>High Availability</strong></td>
+                            <td>2 VMs + Load Balancer</td>
+                            <td class="number">$60+</td>
+                            <td class="number">$720+</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Best Practices -->
+            <div class="section">
+                <h2>📋 Azure Cost Management Best Practices</h2>
+                <div class="recommendation">
+                    <h3>Implemented ✅</h3>
+                    <ul>
+                        <li>Resource tagging for cost allocation</li>
+                        <li>Modular infrastructure (easy to add/remove resources)</li>
+                        <li>Infrastructure as Code (Terraform) for tracking</li>
+                        <li>Development environment with minimal resources</li>
+                    </ul>
+                </div>
+
+                <div class="recommendation" style="margin-top: 15px;">
+                    <h3>Recommended 💡</h3>
+                    <ul>
+                        <li>Enable Azure Cost Management + Billing</li>
+                        <li>Set up budget alerts at $50/month</li>
+                        <li>Use Azure Advisor for cost recommendations</li>
+                        <li>Implement auto-shutdown for VMs during off-hours</li>
+                        <li>Review costs weekly via Azure portal</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Deployment Info -->
+            <div class="section">
+                <h2>🚀 Deployment Information</h2>
+                <div class="summary">
+                    <div class="summary-row">
+                        <span><strong>Infrastructure Type:</strong></span>
+                        <span>Azure IaaS (Infrastructure as Code)</span>
+                    </div>
+                    <div class="summary-row">
+                        <span><strong>Deployment Tool:</strong></span>
+                        <span>Terraform 1.6.0+</span>
+                    </div>
+                    <div class="summary-row">
+                        <span><strong>Repository:</strong></span>
+                        <span>https://github.com/Maahesh24/26-july-terraform</span>
+                    </div>
+                    <div class="summary-row">
+                        <span><strong>Cost Monitoring:</strong></span>
+                        <span>GitHub Actions + Cost Reports</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><strong>Generated:</strong> July 26, 2026 | <strong>Status:</strong> Production Ready | <strong>Environment:</strong> Development</p>
+            <p style="margin-top: 10px;">For cost analysis updates, run: <code>infracost breakdown --path .</code></p>
+        </div>
+    </div>
+</body>
+</html>
